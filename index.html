@@ -124,7 +124,19 @@ h1,h2,.num{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.08;
 .inv.nuevo{animation:entra .6s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes entra{from{opacity:0;transform:scale(.3)}}
 @media(prefers-reduced-motion:reduce){.inv.nuevo{animation:none}}
-.pc{position:absolute;top:16px;right:16px;z-index:5}
+.pc{position:absolute;top:16px;right:16px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:420px}
+.pc .bt.sec{background:#0d0a05}
+.musp{flex-basis:100%;background:#0d0a05;border:1px solid var(--cava2);border-radius:14px;padding:14px 16px;display:grid;gap:12px;font-size:16px}
+.musp label{display:grid;gap:4px;font-weight:600}.musp span{color:var(--cava);font-weight:400}
+.volm{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#0d0a05;border-bottom:1px solid var(--linea);font-size:16px}
+.volm input{flex:1;min-height:36px;accent-color:var(--cava2)}
+.solo{grid-template-rows:auto 1fr auto}
+.solo h2{font-family:Jost,sans-serif;font-weight:600;font-size:clamp(30px,min(5.4vw,9vh),104px);line-height:1.14;align-self:center;text-align:center;max-width:24ch;margin:0 auto}
+.ocultas{display:flex;justify-content:center;gap:clamp(12px,2vw,36px);padding-bottom:3vh}
+.ocultas span{width:clamp(56px,7vw,130px);aspect-ratio:1;border-radius:16%;display:grid;place-items:center;font:400 clamp(28px,3.6vw,68px)/1 Limelight,Georgia,serif;color:var(--cava);opacity:.75}
+.abre .op{animation:sale .45s both cubic-bezier(.2,1.2,.4,1)}.abre .op:nth-child(2){animation-delay:.1s}.abre .op:nth-child(3){animation-delay:.2s}.abre .op:nth-child(4){animation-delay:.3s}
+@keyframes sale{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@media(prefers-reduced-motion:reduce){.abre .op{animation:none}}
 @media(display-mode:fullscreen){.pc{display:none}.solotele{cursor:none}}
 .mando .ctl{width:100%;max-width:640px;margin:0 auto;padding:20px 18px;display:grid;gap:14px;align-content:start}
 .mando::before{background:radial-gradient(90vmax 50vmax at 50% 110%,#3a2c12 0,transparent 70%)}
@@ -2464,7 +2476,7 @@ var qrcode = function() {
 }));
 </script>
 <script>'use strict';
-const TITULO='El Último Juego del Año', PUNTOS=10, GRACIA=1500;
+const TITULO='El Último Juego del Año', PUNTOS=10, SEGUNDOS=20, GRACIA=1500;
 const EMOJIS=['🥂','🍇','🎩','🕺','💃','🦄','🐙','🍤','👑','🔔','🎸','🦊'];
 const L=['A','B','C','D'];
 const $=(h,s)=>h.querySelector(s);
@@ -2520,7 +2532,7 @@ function tic(host,est,ahora){
 let ac;const campana=(n=1)=>{try{ac??=new AudioContext();for(let k=0;k<n;k++)[523,1046,1390,2093].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.7;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13/(i+1),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.8-i*.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+2)})}catch{}};
 let vela=null,pide=false;
 const despierta=async()=>{if(pide||vela&&!vela.released||!navigator.wakeLock)return;pide=true;try{vela=await navigator.wakeLock.request('screen')}catch{}pide=false};
-document.addEventListener('click',()=>{despierta();try{ac??=new AudioContext();ac.resume()}catch{}});despierta();
+for(const t of['click','keydown'])document.addEventListener(t,()=>{despierta();try{ac??=new AudioContext();ac.resume()}catch{}});despierta();
 document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&despierta());
 
 /* ---------- móvil del invitado ---------- */
@@ -2544,6 +2556,7 @@ function movil(host,be){
     if(!yo)return`<div class="mini">${reloj(1)}</div><h1>${TITULO}</h1><form style="display:grid;gap:22px"><div><label for="nom">¿Cómo te llamas?</label><input class="campo" id="nom" maxlength="16" autocomplete="given-name" required></div><div class="selfi"><div class="marco"><video playsinline muted autoplay hidden></video><img alt="Tu selfie" hidden><span>🤳</span></div><button type="button" class="bt sec" data-a="selfi">Hacerme el selfie</button><button type="button" class="enlace" data-a="sinfoto">No puedo hacerme la foto</button></div><div class="fichas" hidden><label>Elige tu ficha</label><div class="emos">${EMOJIS.map(x=>`<button type="button" data-a="emo" data-v="${x}" aria-pressed="${x===emoji}">${x}</button>`).join('')}</div></div><p class="err" role="alert"></p><button class="bt" style="font-size:22px">Entrar</button></form>`;
     const arr=`<div class="arr"><span>${cara(yo)} ${esc(yo.nombre)}</span><span>${txt(suma2())}</span></div>`;
     if(e.fase==='intro')return arr+`<div class="med"><p>Ronda ${e.ronda+1}</p><h1>${esc(e.nombre)}</h1><p>Prepárate, empieza enseguida.</p></div>`;
+    if(e.fase==='enunciado')return arr+`<div class="med"><p class="q">${esc(e.texto)}</p><p class="nota">Piénsala. Las opciones salen cuando lo diga el presentador.</p></div>`;
     if(e.fase==='pregunta')return arr+`<div class="enun" style="grid-template-columns:1fr 92px"><p class="q">${esc(e.texto)}</p>${reloj()}</div><div class="ops">${lista(e.opciones).map((o,i)=>`<button class="op op${i} ${el===i?'sel':el!=null?'otra':''}" data-a="op" data-v="${i}" aria-pressed="${el===i}" ${cerrada?'disabled':''}><i>${L[i]}</i><span>${esc(o)}</span></button>`).join('')}</div><p class="nota" role="status">${error?`<span class="err">${error}</span>`:cerrada?'¡Tiempo! Mira la tele.':el!=null?'Respuesta enviada. Puedes cambiarla hasta que acabe el tiempo.':'Toca una respuesta.'}</p>`;
     if(e.fase==='solucion'){const v=e.votos?.[be.uid],ok=v===e.correcta;return arr+`<div class="med"><p class="grande">${ok?'¡Acierto!':v==null?'Sin respuesta':/picado/i.test(e.nombre)?'¡Has picado!':'¡Casi!'}</p>${ok?'':`<p>La buena era: <b>${esc(lista(e.opciones)[e.correcta])}</b></p>`}<p>${esc(e.explica)}</p></div>`}
     if(e.fase==='podio'||e.fase==='final'){const f=clasifica(S.jug,S.marc,e.fase==='final'?null:e.ronda),m=f.find(x=>x.u===be.uid);return arr+`<div class="med"><p>${e.fase==='final'?'Clasificación final':esc(e.nombre)}</p><p class="grande">${m.puesto}.º</p><p>${m.puesto===1&&m.pts?'¡Has quedado en cabeza! 🏆':'Mira la tele para ver quién gana.'}</p></div>`+tabla(f,be.uid)}
@@ -2568,7 +2581,7 @@ function movil(host,be){
 const valida=p=>p&&p.t&&!/\[/.test(p.t+lista(p.o).join(''))&&lista(p.o).filter(x=>String(x).trim()).length>1&&String(lista(p.o)[p.c]??'').trim();
 function tele(host,be,opc={}){
   const modo=opc.modo||'todo',MANDO=modo==='mando',TV=modo==='tele';
-  host.className=MANDO?'app mando':TV?'app tele solotele':'app tele';host.innerHTML=(TV?'<button class="bt pc" data-a="pantalla">Pantalla completa</button>':'')+'<div class="aviso" hidden>Sin conexión. Reintentando…</div><div class="cuerpo" style="flex:1;display:flex;flex-direction:column;min-height:0"></div><div class="barra"></div>';
+  host.className=MANDO?'app mando':TV?'app tele solotele':'app tele';host.innerHTML=(TV?'<div class="pc"><button class="bt" data-a="pantalla">Pantalla completa y sonido</button><button class="bt sec" data-a="musica">Música</button><div class="musp" hidden><p>Las canciones se guardan solo en este navegador.</p><label>Canción del concurso <span data-m="show"></span><input type="file" accept="audio/*" data-mus="show"></label><label>Canción de tensión <span data-m="tension"></span><input type="file" accept="audio/*" data-mus="tension"></label></div></div>':'')+(MANDO?'<label class="volm">Música en la tele <input type="range" min="0" max="100" value="50" data-vol></label>':'')+'<div class="aviso" hidden>Sin conexión. Reintentando…</div><div class="cuerpo" style="flex:1;display:flex;flex-direction:column;min-height:0"></div><div class="barra"></div>';
   const cuerpo=$(host,'.cuerpo'),barra=$(host,'.barra');
   const S={car:0};let off=null,qid=null,resp={},borr=null,arma=null,sono=null,aviso='',fasePrev;
   const rondas=()=>lista(S.preg?.rondas),buenas=r=>lista(rondas()[r]?.preguntas).filter(valida);
@@ -2579,6 +2592,7 @@ function tele(host,be,opc={}){
   const respD=d=>lista(S.preg?.desempates)[d.k]?.r||'¡Que gane el mejor!';
   function escMando(){const e=S.est||{fase:'sala'},r=e.ronda,p=buenas(r)[e.n];
     if(e.fase==='intro')return`<section class="ctl"><p class="nota">Ronda ${r+1}</p><h2>${esc(e.nombre)}</h2><p>${e.total} preguntas${e.premio?`. En juego: ${esc(e.premio)}`:''}</p></section>`;
+    if(e.fase==='enunciado')return`<section class="ctl"><p class="nota">Pregunta ${e.n+1} de ${e.total}, ronda ${r+1}</p><p class="q">${esc(e.texto)}</p><p class="nota">Las opciones aún no se ven en la tele:</p><ol class="opm">${lista(p?.o).filter(x=>String(x??'').trim()).map((o,i)=>`<li><b>${L[i]}</b> ${esc(o)}</li>`).join('')}</ol><details><summary>Ver la solución solo yo</summary><p><b>${esc(lista(p?.o)[p?.c])}</b></p><p>${esc(p?.e)}</p></details></section>`;
     if(e.fase==='pregunta')return`<section class="ctl"><p class="nota">Pregunta ${e.n+1} de ${e.total}, ronda ${r+1}</p><div class="enun" style="grid-template-columns:minmax(0,1fr) 92px"><p class="q">${esc(e.texto)}</p>${reloj()}</div><ol class="opm">${lista(e.opciones).map((o,i)=>`<li><b>${L[i]}</b> ${esc(o)}</li>`).join('')}</ol><details><summary>Ver la solución solo yo</summary><p><b>${esc(lista(p?.o)[p?.c])}</b></p><p>${esc(p?.e)}</p></details><div class="han" data-han></div></section>`;
     if(e.fase==='solucion'){const v=e.votos||{},ok=Object.keys(v).filter(u=>v[u]===e.correcta&&S.jug?.[u]);return`<section class="ctl"><p class="nota">Pregunta ${e.n+1} de ${e.total}, ronda ${r+1}</p><p class="q">${esc(e.texto)}</p><h2>${esc(lista(e.opciones)[e.correcta])}</h2><p>${esc(e.explica)}</p><p>${ok.length?'Han acertado: '+esc(lista3(ok.map(u=>S.jug[u].nombre))):'No ha acertado nadie.'}</p></section>`}
     if(e.fase==='podio'||e.fase==='final'){const f=clasifica(S.jug,S.marc,e.fase==='final'?null:r);return`<section class="ctl"><h2>${e.fase==='final'?'Clasificación final':'Resultado de '+esc(e.nombre)}</h2>${e.desem?`<p><b>${esc(e.desem.t)}</b><br>Respuesta: ${esc(respD(e.desem))}</p>`:''}${tabla(f)}</section>`}
@@ -2587,8 +2601,9 @@ function tele(host,be,opc={}){
   const quita=u=>`<span class="p">${cara(S.jug[u])} ${esc(S.jug[u].nombre)}${TV?'':`<button data-a="echar" data-v="${esc(u)}" aria-label="Quitar a ${esc(S.jug[u].nombre)}" title="Quitar">${arma==='echar'+u?'¿Quitar?':'×'}</button>`}</span>`;
   function escena(){const e=S.est||{fase:'sala'},desem=e.desem;
     if(e.fase==='intro')return`<section class="esc centro"><p class="sub">Ronda ${e.ronda+1}</p><h1>${esc(e.nombre)}</h1><p class="sub">${e.total} preguntas${e.premio?`. En juego: ${esc(e.premio)}`:''}</p></section>`;
+    if(e.fase==='enunciado')return`<section class="esc solo"><div class="cab"><span>${esc(e.nombre)}</span><span>Pregunta ${e.n+1} de ${e.total}</span></div><h2>${esc(e.texto)}</h2><div class="ocultas" aria-label="Opciones ocultas">${L.slice(0,e.nops||4).map((l,i)=>`<span class="op${i}">${l}</span>`).join('')}</div></section>`;
     if(e.fase==='pregunta'||e.fase==='solucion'){const sol=e.fase==='solucion';
-      return`<section class="esc preg"><div class="cab"><span>${esc(e.nombre)}</span><span>Pregunta ${e.n+1} de ${e.total}</span></div><div class="enun"><h2>${esc(e.texto)}</h2>${sol?`<div>${reloj(1)}</div>`:reloj()}</div><div class="ops">${lista(e.opciones).map((o,i)=>`<div class="op op${i} ${sol?(i===e.correcta?'bien':'falla'):''}"><i>${L[i]}</i><span>${esc(o)}${sol?`<small>${Object.keys(e.votos||{}).filter(u=>e.votos[u]===i&&S.jug?.[u]).map(u=>`<span class="vota">${cara(S.jug[u])} ${esc(S.jug[u].nombre)}</span>`).join(' ')||'Nadie'}</small>`:''}</span></div>`).join('')}</div>${sol?`<p class="expl">${esc(e.explica)}</p>`:'<div class="han" data-han></div>'}</section>`}
+      return`<section class="esc preg"><div class="cab"><span>${esc(e.nombre)}</span><span>Pregunta ${e.n+1} de ${e.total}</span></div><div class="enun"><h2>${esc(e.texto)}</h2>${sol?`<div>${reloj(1)}</div>`:reloj()}</div><div class="ops ${sol?'':'abre'}">${lista(e.opciones).map((o,i)=>`<div class="op op${i} ${sol?(i===e.correcta?'bien':'falla'):''}"><i>${L[i]}</i><span>${esc(o)}${sol?`<small>${Object.keys(e.votos||{}).filter(u=>e.votos[u]===i&&S.jug?.[u]).map(u=>`<span class="vota">${cara(S.jug[u])} ${esc(S.jug[u].nombre)}</span>`).join(' ')||'Nadie'}</small>`:''}</span></div>`).join('')}</div>${sol?`<p class="expl">${esc(e.explica)}</p>`:'<div class="han" data-han></div>'}</section>`}
     if(e.fase==='podio'||e.fase==='final'){const fin=e.fase==='final',f=clasifica(S.jug,S.marc,fin?null:e.ronda),g=f.filter(x=>x.puesto===1&&x.pts);
       return`<section class="esc pod"><div class="gana"><h2>${fin?'El último ganador del año es…':'Gana la ronda '+esc(e.nombre)}</h2>${g.some(x=>x.foto)?`<div class="fotos">${g.slice(0,4).map(x=>x.foto?cara(x,'xl'):'').join('')}</div>`:''}${g.length>1?`<p class="nom">¡Empate!</p><p class="prem">${esc(lista3(g.map(x=>x.nombre)))}</p>`:`<p class="nom">${g[0]?esc(g[0].nombre):'Nadie'}</p>${e.premio&&g[0]?`<p class="prem">Se lleva: ${esc(e.premio)}</p>`:''}`}${desem?`<p class="prem" style="margin-top:1.2em"><b>${esc(desem.t)}</b><br>${desem.ver?'Respuesta: '+esc(desem.r):'Quien más se acerque, gana.'}</p>`:''}</div>${tabla(f)}</section>`}
     const n=Object.keys(S.jug||{});
@@ -2600,7 +2615,8 @@ function tele(host,be,opc={}){
   const B=(a,t,c='',v='',d=false)=>`<button class="bt ${c}" data-a="${a}" data-v="${v}" ${d?'disabled':''}>${t}</button>`;
   function botones(){const e=S.est||{fase:'sala'},desem=e.desem;
     if(e.fase==='intro')return B('preg','Primera pregunta','',0)+B('sala','Volver a la sala','sec');
-    if(e.fase==='pregunta')return B('sol','Ver respuesta')+B('mas','+15 segundos','sec');
+    if(e.fase==='enunciado')return B('abre','Mostrar opciones');
+    if(e.fase==='pregunta')return B('sol','Ver respuesta')+B('mas','Dar otros '+SEGUNDOS+' segundos','sec');
     if(e.fase==='solucion')return e.n+1<e.total?B('preg','Siguiente pregunta','',e.n+1):B('podio','Ver ganador de la ronda');
     if(e.fase==='podio'||e.fase==='final'){const g=clasifica(S.jug,S.marc,e.fase==='final'?null:e.ronda).filter(x=>x.puesto===1&&x.pts);
       return(g.length>1?(!desem?B('desem','Pregunta de desempate'):!desem.ver?B('desver','Ver respuesta'):g.map(x=>B('gana','Gana '+esc(x.nombre),'',esc(x.u))).join('')):'')+B('sala',e.fase==='final'?'Volver a la sala':'Continuar',g.length>1?'sec':'')}
@@ -2608,13 +2624,29 @@ function tele(host,be,opc={}){
     return(r.length?r.map((x,i)=>B('ronda',`${jugadas(i)?'✓ ':''}${i+1}. ${esc(x.nombre)}`,jugadas(i)?'sec':'',i,!buenas(i).length)).join(''):'<span>Primero carga las preguntas.</span>')+B('final','Campeón final','sec')+B('editar','Editar juego','sec')+(MANDO?'':B('pantalla','Pantalla completa','sec'))+B('cero',arma==='cero'?'¿Borrar jugadores y puntos?':'Empezar de cero','mal')+(aviso?`<span class="err">${aviso}</span>`:'');
   }
   function editor(){const r=lista(borr.rondas);
-    return`<div class="edit"><h1>Editar juego</h1><p class="nota">Toca una sección para cambiar su nombre, su premio y sus preguntas. Marca el círculo de la respuesta correcta. Nada cambia hasta que pulses Guardar. Las preguntas con [corchetes] están por completar y no salen en el juego.</p><div class="fila"><label class="bt sec" style="display:inline-flex;align-items:center;cursor:pointer">Cargar preguntas.json<input type="file" accept=".json,application/json" data-file hidden></label>${B('copia','Descargar una copia','sec')}</div>${r.map((x,i)=>`<details ${r.length&&borr.ab===i?'open':''}><summary data-ab="${i}">${i+1}. ${esc(x.nombre)} <span class="nota">(${lista(x.preguntas).filter(valida).length} de ${lista(x.preguntas).length} listas)</span></summary><div class="pr"><label>Nombre de la ronda<input class="campo" data-c="${i}.nombre" value="${esc(x.nombre)}"></label><label>Premio<input class="campo" data-c="${i}.premio" value="${esc(x.premio)}"></label><div class="fila">${B('sube','Subir','sec',i,i===0)}${B('baja','Bajar','sec',i,i===r.length-1)}${B('quitaR',arma==='sec'+i?'¿Seguro? Borrar sección':'Borrar sección','mal',i)}</div></div>${lista(x.preguntas).map((p,j)=>`<div class="pr"><label>${j+1}. Pregunta ${valida(p)?'':'<span class="falta">(por completar)</span>'}<textarea class="campo" rows="2" data-c="${i}.${j}.t">${esc(p.t)}</textarea></label>${[0,1,2,3].map(k=>`<div class="or"><input type="radio" name="c${i}_${j}" data-c="${i}.${j}.c" value="${k}" ${p.c===k?'checked':''} aria-label="Correcta: ${L[k]}"><input class="campo" data-c="${i}.${j}.o.${k}" value="${esc(lista(p.o)[k])}" aria-label="Opción ${L[k]}"></div>`).join('')}<label>Explicación al resolver<input class="campo" data-c="${i}.${j}.e" value="${esc(p.e)}"></label><div class="fila"><label>Segundos <input class="campo" style="width:90px" type="number" min="10" max="120" data-c="${i}.${j}.s" value="${p.s||30}"></label>${B('quita','Borrar pregunta','mal',i+'.'+j)}</div></div>`).join('')}<div style="padding-top:14px">${B('anade','Añadir pregunta','sec',i)}</div></details>`).join('')}<div>${B('anadeR','Añadir sección','sec')}</div><label>Premio del campeón final<input class="campo" data-c="premioFinal" value="${esc(borr.premioFinal)}"></label><div class="fila pie">${B('guarda','Guardar')}${B('cierra','Salir sin guardar','sec')}<span role="status">${aviso}</span></div></div>`}
+    return`<div class="edit"><h1>Editar juego</h1><p class="nota">Toca una sección para cambiar su nombre, su premio y sus preguntas. Marca el círculo de la respuesta correcta. Nada cambia hasta que pulses Guardar. Las preguntas con [corchetes] están por completar y no salen en el juego.</p><div class="fila"><label class="bt sec" style="display:inline-flex;align-items:center;cursor:pointer">Cargar preguntas.json<input type="file" accept=".json,application/json" data-file hidden></label>${B('copia','Descargar una copia','sec')}</div>${r.map((x,i)=>`<details ${r.length&&borr.ab===i?'open':''}><summary data-ab="${i}">${i+1}. ${esc(x.nombre)} <span class="nota">(${lista(x.preguntas).filter(valida).length} de ${lista(x.preguntas).length} listas)</span></summary><div class="pr"><label>Nombre de la ronda<input class="campo" data-c="${i}.nombre" value="${esc(x.nombre)}"></label><label>Premio<input class="campo" data-c="${i}.premio" value="${esc(x.premio)}"></label><div class="fila">${B('sube','Subir','sec',i,i===0)}${B('baja','Bajar','sec',i,i===r.length-1)}${B('quitaR',arma==='sec'+i?'¿Seguro? Borrar sección':'Borrar sección','mal',i)}</div></div>${lista(x.preguntas).map((p,j)=>`<div class="pr"><label>${j+1}. Pregunta ${valida(p)?'':'<span class="falta">(por completar)</span>'}<textarea class="campo" rows="2" data-c="${i}.${j}.t">${esc(p.t)}</textarea></label>${[0,1,2,3].map(k=>`<div class="or"><input type="radio" name="c${i}_${j}" data-c="${i}.${j}.c" value="${k}" ${p.c===k?'checked':''} aria-label="Correcta: ${L[k]}"><input class="campo" data-c="${i}.${j}.o.${k}" value="${esc(lista(p.o)[k])}" aria-label="Opción ${L[k]}"></div>`).join('')}<label>Explicación al resolver<input class="campo" data-c="${i}.${j}.e" value="${esc(p.e)}"></label><div class="fila">${B('quita','Borrar pregunta','mal',i+'.'+j)}</div></div>`).join('')}<div style="padding-top:14px">${B('anade','Añadir pregunta','sec',i)}</div></details>`).join('')}<div>${B('anadeR','Añadir sección','sec')}</div><label>Premio del campeón final<input class="campo" data-c="premioFinal" value="${esc(borr.premioFinal)}"></label><div class="fila pie">${B('guarda','Guardar')}${B('cierra','Salir sin guardar','sec')}<span role="status">${aviso}</span></div></div>`}
   const ver=()=>{if(S.car<4)return pinta(cuerpo,'<section class="esc centro"><p>Cargando…</p></section>');
     if(borr)return;
     barra.hidden=TV;pinta(cuerpo,MANDO?escMando():escena());if(!TV)pinta(barra,botones());suena();
     const h=$(cuerpo,'[data-han]');if(h){const t=Object.keys(S.jug||{}),n=t.filter(u=>resp[u]).length;pinta(h,`<span>${n} de ${t.length} han respondido</span>`+t.map(u=>ficha(u,resp[u]?'':'no')).join(''))}
     tic(host,S.est,be.ahora);encaja()};
-  const suena=()=>{const e=S.est,f=(e?.fase||'sala')+(e?.ronda??'');if(fasePrev!==undefined&&f!==fasePrev&&!MANDO){const n={intro:1,podio:3,final:4}[e?.fase];if(n)campana(n)}fasePrev=f};
+  /* música: solo en la tele, desde archivos guardados en este navegador */
+  const mus={buf:{},vol:.5,nodo:null,clave:'',pos:0};
+  const idb=(modo,f)=>new Promise((ok,no)=>{const q=indexedDB.open('ultimo-juego',1);q.onupgradeneeded=()=>q.result.createObjectStore('musica');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('musica',modo),r=f(t.objectStore('musica'));t.oncomplete=()=>{ok(r.result);q.result.close()};t.onerror=()=>no(t.error)}});
+  const marca=(k,t)=>{const m=$(host,`[data-m=${k}]`);if(m)m.textContent=t};
+  async function preparaMusica(k,b){ac??=new AudioContext();mus.buf[k]=await ac.decodeAudioData(await b.arrayBuffer());marca(k,'✓ lista');if(mus.clave){para();mus.clave=''}}
+  function para(){const n=mus.nodo;if(!n)return;if(n.show)mus.pos=(n.off+ac.currentTime-n.t0);n.g.gain.cancelScheduledValues(ac.currentTime);n.g.gain.setTargetAtTime(0,ac.currentTime,.12);n.s.stop(ac.currentTime+.8);mus.nodo=null}
+  function suenaMusica(){if(!TV||!ac||ac.state!=='running')return;
+    const e=S.est,resta=e?.fase==='pregunta'?(e.fin-be.ahora())/1000:-99,tens=mus.buf.tension&&resta>-(mus.buf.tension.duration-SEGUNDOS),k=e?.fase==='pregunta'&&resta>0||tens?'t'+e.id+e.fin:'show';
+    if(k===mus.clave)return;para();mus.clave=k;const show=k==='show',b=show?mus.buf.show:mus.buf.tension;if(!b)return;
+    const s=ac.createBufferSource(),g=ac.createGain(),v=(show?.55:.75)*mus.vol*2;let off;s.buffer=b;
+    if(show){const a=Math.min(.63,b.duration/4),z=Math.max(b.duration-1.6,b.duration*.75);s.loop=true;s.loopStart=a;s.loopEnd=z;off=a+Math.max(0,mus.pos-a)%(z-a)}else{off=SEGUNDOS-resta;if(off<.6)off=0;off=Math.max(0,off)}
+    g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(v,ac.currentTime+(show?.9:.03));s.connect(g).connect(ac.destination);s.start(0,off);mus.nodo={s,g,show,off,t0:ac.currentTime}}
+  if(TV){for(const k of['show','tension'])idb('readonly',o=>o.get(k)).then(b=>b?preparaMusica(k,b):marca(k,'(sin elegir)')).catch(x=>console.warn('música',x));
+    host.addEventListener('change',async ev=>{const k=ev.target.dataset.mus,f=ev.target.files?.[0];if(!k||!f)return;marca(k,'Cargando…');try{await preparaMusica(k,f);await idb('readwrite',o=>o.put(f,k));navigator.storage?.persist?.()}catch(x){console.warn(x);marca(k,'No se ha podido abrir. Prueba con un MP3.')}})}
+  if(TV||MANDO)be.on('privado/volumen',v=>{if(v==null)return;mus.vol=v/100;const i=$(host,'[data-vol]');if(i&&document.activeElement!==i)i.value=v;if(mus.nodo)mus.nodo.g.gain.setTargetAtTime((mus.nodo.show?.55:.75)*mus.vol*2,ac.currentTime,.1)});
+  if(MANDO)$(host,'[data-vol]').addEventListener('change',ev=>{const v=+ev.target.value;ev.target.blur();be.set('privado/volumen',v).catch(()=>{})});
+  const suena=()=>{const e=S.est,f=(e?.fase||'sala')+(e?.ronda??'');if(fasePrev!==undefined&&f!==fasePrev&&!MANDO){const n={intro:1,podio:3,final:4}[e?.fase];if(n&&!mus.buf.show)campana(n)}fasePrev=f;suenaMusica()};
   const encaja=()=>{const s=$(cuerpo,'.salaimg'),l=s&&$(s,'.lienzo');if(l&&TV){const W=s.clientWidth,H=s.clientHeight,R=1672/941,q=W/H,w=q>1.6&&q<2.2?Math.max(W,H*R):Math.min(W,H*R),u=w/100,h=w/R,corte=Math.max(0,(h-H)/2),k=Math.ceil(($(l,'.izq').dataset.n||0)/2),col=k<=6?3:4,fil=Math.max(1,Math.ceil(k/col));
       l.style.width=w+'px';l.style.setProperty('--u',u+'px');l.style.setProperty('--corte',corte+'px');l.style.setProperty('--a',(col===3?11.6:8.4)*u+'px');l.style.setProperty('--t',col===3?2.05:1.6);
       l.style.setProperty('--f',Math.min(k<=3?11:col===3?8.6:7,(h*.405-corte)/u/fil-3.6)*u+'px')}else if(l)l.style.width=Math.min(s.clientWidth,s.clientHeight*1672/1165)+'px'};
@@ -2622,7 +2654,7 @@ function tele(host,be,opc={}){
   const verEd=()=>{barra.hidden=true;const y=scrollY;cuerpo._h=null;pinta(cuerpo,editor());scrollTo(0,y)};
   const oye=()=>{const e=S.est,id=e?.id&&(e.fase==='pregunta'||e.fase==='solucion')?e.id:null;if(id===qid)return;off?.();off=null;qid=id;resp={};if(id)off=be.on('respuestas/'+id,v=>{resp=v||{};ver()})};
   for(const[k,p]of[['est','estado'],['jug','jugadores'],['marc','marcador'],['preg','privado/preguntas']]){let pri=1;be.on(p,v=>{S[k]=v;if(pri){S.car++;pri=0}if(k==='est')oye();ver()})}
-  setInterval(()=>{const e=S.est;if(e?.fase!=='pregunta'||borr)return;const s=tic(host,e,be.ahora);if(s===0&&!MANDO&&sono!==e.id){sono=e.id;campana(1)}},200);
+  setInterval(()=>{const e=S.est;suenaMusica();if(e?.fase!=='pregunta'||borr)return;const s=tic(host,e,be.ahora);if(s===0&&!MANDO&&!mus.buf.tension&&sono!==e.id){sono=e.id;campana(1)}},200);
   const base=(r,x)=>({ronda:r,nombre:rondas()[r].nombre,premio:rondas()[r].premio||'',total:buenas(r).length,hechas:S.est?.hechas||null,...x});
   const jugando=()=>{if(!Object.keys(S.marc||{}).length)return false;aviso='Ya hay puntos de una partida. Sal, pulsa Empezar de cero y vuelve a editar.';verEd();return true};
   const mueve=(i,d)=>{if(jugando())return;const r=borr.rondas,j=i+d;if(!r[j])return;[r[i],r[j]]=[r[j],r[i]];borr.ab=j;arma=null;verEd()};
@@ -2631,10 +2663,11 @@ function tele(host,be,opc={}){
     ronda(v){aviso='';if(!Object.keys(S.jug||{}).length){aviso='Todavía no ha entrado nadie.';return ver()}
       return be.varios({['marcador/r'+v]:null,estado:base(+v,{fase:'intro'})})},
     async preg(v){const e=S.est,n=+v,p=buenas(e.ronda)[n],id=`r${e.ronda}p${n}`;if(!p)return A.podio();
-      const o=lista(p.o).map((t,i)=>({t:String(t??'').trim(),ok:i===+p.c})).filter(x=>x.t),dur=Math.min(120,Math.max(10,+p.s||30));
       await be.set('respuestas/'+id,null);
-      return be.set('estado',base(e.ronda,{fase:'pregunta',id,n,texto:p.t,opciones:o.map(x=>x.t),dur,fin:be.ahora()+dur*1000}))},
-    mas(){const e=S.est;sono=null;const f=Math.max(e.fin,be.ahora())+15000;return be.varios({'estado/fin':f,'estado/dur':Math.max(e.dur,Math.ceil((f-be.ahora())/1000))})},
+      return be.set('estado',base(e.ronda,{fase:'enunciado',id,n,texto:p.t,nops:lista(p.o).filter(x=>String(x??'').trim()).length}))},
+    abre(){const e=S.est,p=buenas(e.ronda)[e.n];return be.set('estado',base(e.ronda,{fase:'pregunta',id:e.id,n:e.n,texto:e.texto,opciones:lista(p.o).map(t=>String(t??'').trim()).filter(Boolean),dur:SEGUNDOS,fin:be.ahora()+SEGUNDOS*1000}))},
+    mas(){sono=null;return be.varios({'estado/fin':be.ahora()+SEGUNDOS*1000,'estado/dur':SEGUNDOS})},
+    musica(){const m=$(host,'.musp');m.hidden=!m.hidden},
     async sol(){const e=S.est;try{resp=await Promise.race([be.una('respuestas/'+e.id),new Promise((_,no)=>setTimeout(no,2000))])||{}}catch{}
       const p=buenas(e.ronda)[e.n],o=lista(p.o).map((t,i)=>({t:String(t??'').trim(),ok:i===+p.c})).filter(x=>x.t),c=o.findIndex(x=>x.ok),votos={},u={};
       for(const k in resp){if(!S.jug?.[k])continue;votos[k]=resp[k].op}
