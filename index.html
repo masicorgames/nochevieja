@@ -110,6 +110,20 @@ h1,h2,.num{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.08;
 .marco video,.marco img{width:100%;height:100%;object-fit:cover}
 .marco video{transform:scaleX(-1)}
 .enlace{background:none;border:0;color:var(--suave);text-decoration:underline;min-height:44px;font-size:16px}
+.lienzo.lleno{aspect-ratio:1672/941;background:var(--fondo) center/100% 100%}
+.lleno .qrbox{top:54.6%}
+.lleno .cuentas{position:absolute;left:35%;right:35%;top:90.6%;text-align:center;font-size:calc(var(--u)*1.75);line-height:1.2;font-weight:600;color:#fff3cf;text-shadow:0 0 .3em #000,0 0 .6em #000,0 0 1em #000}
+.ala{position:absolute;top:57%;bottom:calc(var(--corte) + 1.5%);width:37%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:calc(var(--u)*.5) calc(var(--u)*.9)}
+.ala.izq{left:1%}.ala.der{right:1%}
+.ala:not(:empty)::before{content:"";position:absolute;inset:-6% -4%;z-index:-1;background:radial-gradient(closest-side,rgba(6,4,1,.86) 45%,transparent)}
+.ala{isolation:isolate}
+.inv{width:var(--a);display:grid;justify-items:center;gap:calc(var(--u)*.3);min-width:0}
+.ro{width:var(--f);height:var(--f);border-radius:50%;border:calc(var(--u)*.25) solid #e3b95a;background:#1d170d;display:grid;place-items:center;overflow:hidden;font-size:calc(var(--f)*.55);line-height:1;box-shadow:0 0 calc(var(--u)*1.4) #e3a83a99}
+.ro .cara{width:100%;height:100%;border:0}
+.inv span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(var(--u)*var(--t));line-height:1.2;font-weight:600;text-shadow:0 0 .3em #000,0 0 .5em #000}
+.inv.nuevo{animation:entra .6s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes entra{from{opacity:0;transform:scale(.3)}}
+@media(prefers-reduced-motion:reduce){.inv.nuevo{animation:none}}
 .pc{position:absolute;top:16px;right:16px;z-index:5}
 @media(display-mode:fullscreen){.pc{display:none}.solotele{cursor:none}}
 .mando .ctl{width:100%;max-width:640px;margin:0 auto;padding:20px 18px;display:grid;gap:14px;align-content:start}
@@ -2561,6 +2575,7 @@ function tele(host,be,opc={}){
   const url=opc.url||location.origin+location.pathname;
   const jugadas=r=>Object.values(S.marc?.['r'+r]||{}).length>0||S.est?.hechas?.['r'+r];
   const ficha=(u,c='')=>{const j=S.jug?.[u];return j?`<span class="p ${c}">${cara(j)} ${esc(j.nombre)}</span>`:''};
+  const visto=new Map();
   const respD=d=>lista(S.preg?.desempates)[d.k]?.r||'¡Que gane el mejor!';
   function escMando(){const e=S.est||{fase:'sala'},r=e.ronda,p=buenas(r)[e.n];
     if(e.fase==='intro')return`<section class="ctl"><p class="nota">Ronda ${r+1}</p><h2>${esc(e.nombre)}</h2><p>${e.total} preguntas${e.premio?`. En juego: ${esc(e.premio)}`:''}</p></section>`;
@@ -2577,6 +2592,9 @@ function tele(host,be,opc={}){
     if(e.fase==='podio'||e.fase==='final'){const fin=e.fase==='final',f=clasifica(S.jug,S.marc,fin?null:e.ronda),g=f.filter(x=>x.puesto===1&&x.pts);
       return`<section class="esc pod"><div class="gana"><h2>${fin?'El último ganador del año es…':'Gana la ronda '+esc(e.nombre)}</h2>${g.some(x=>x.foto)?`<div class="fotos">${g.slice(0,4).map(x=>x.foto?cara(x,'xl'):'').join('')}</div>`:''}${g.length>1?`<p class="nom">¡Empate!</p><p class="prem">${esc(lista3(g.map(x=>x.nombre)))}</p>`:`<p class="nom">${g[0]?esc(g[0].nombre):'Nadie'}</p>${e.premio&&g[0]?`<p class="prem">Se lleva: ${esc(e.premio)}</p>`:''}`}${desem?`<p class="prem" style="margin-top:1.2em"><b>${esc(desem.t)}</b><br>${desem.ver?'Respuesta: '+esc(desem.r):'Quien más se acerque, gana.'}</p>`:''}</div>${tabla(f)}</section>`}
     const n=Object.keys(S.jug||{});
+    if(TV){for(const u of n)if(!visto.has(u))visto.set(u,Date.now());for(const u of[...visto.keys()])if(!S.jug?.[u])visto.delete(u);
+      const o=[...visto.keys()],car=u=>`<div class="inv ${Date.now()-visto.get(u)<700?'nuevo':''}"><div class="ro">${cara(S.jug[u])}</div><span>${esc(S.jug[u].nombre)}</span></div>`;
+      return`<section class="esc salaimg"><div class="lienzo lleno" role="img" aria-label="${TITULO}"><div class="qrbox">${qr(url)}</div><p class="cuentas">${o.length?`Apuntados: ${o.length}`:'Escanea el código y apúntate'}</p><div class="ala izq" data-n="${o.length}">${o.filter((_,i)=>i%2===0).map(car).join('')}</div><div class="ala der">${o.filter((_,i)=>i%2).map(car).join('')}</div></div></section>`}
     return`<section class="esc salaimg"><div class="lienzo" role="img" aria-label="${TITULO}"><div class="qrbox">${qr(url)}</div><div class="apunta"><div class="gente"><span class="cuenta">${n.length?`Apuntados (${n.length}):`:'Escanea el código y apúntate'}</span>${n.map(quita).join('')}</div></div></div></section>`;
   }
   const B=(a,t,c='',v='',d=false)=>`<button class="bt ${c}" data-a="${a}" data-v="${v}" ${d?'disabled':''}>${t}</button>`;
@@ -2597,7 +2615,9 @@ function tele(host,be,opc={}){
     const h=$(cuerpo,'[data-han]');if(h){const t=Object.keys(S.jug||{}),n=t.filter(u=>resp[u]).length;pinta(h,`<span>${n} de ${t.length} han respondido</span>`+t.map(u=>ficha(u,resp[u]?'':'no')).join(''))}
     tic(host,S.est,be.ahora);encaja()};
   const suena=()=>{const e=S.est,f=(e?.fase||'sala')+(e?.ronda??'');if(fasePrev!==undefined&&f!==fasePrev&&!MANDO){const n={intro:1,podio:3,final:4}[e?.fase];if(n)campana(n)}fasePrev=f};
-  const encaja=()=>{const s=$(cuerpo,'.salaimg'),l=s&&$(s,'.lienzo');if(l)l.style.width=Math.min(s.clientWidth,s.clientHeight*1672/1165)+'px'};
+  const encaja=()=>{const s=$(cuerpo,'.salaimg'),l=s&&$(s,'.lienzo');if(l&&TV){const W=s.clientWidth,H=s.clientHeight,R=1672/941,q=W/H,w=q>1.6&&q<2.2?Math.max(W,H*R):Math.min(W,H*R),u=w/100,h=w/R,corte=Math.max(0,(h-H)/2),k=Math.ceil(($(l,'.izq').dataset.n||0)/2),col=k<=6?3:4,fil=Math.max(1,Math.ceil(k/col));
+      l.style.width=w+'px';l.style.setProperty('--u',u+'px');l.style.setProperty('--corte',corte+'px');l.style.setProperty('--a',(col===3?11.6:8.4)*u+'px');l.style.setProperty('--t',col===3?2.05:1.6);
+      l.style.setProperty('--f',Math.min(k<=3?11:col===3?8.6:7,(h*.405-corte)/u/fil-3.6)*u+'px')}else if(l)l.style.width=Math.min(s.clientWidth,s.clientHeight*1672/1165)+'px'};
   new ResizeObserver(encaja).observe(cuerpo);
   const verEd=()=>{barra.hidden=true;const y=scrollY;cuerpo._h=null;pinta(cuerpo,editor());scrollTo(0,y)};
   const oye=()=>{const e=S.est,id=e?.id&&(e.fase==='pregunta'||e.fase==='solucion')?e.id:null;if(id===qid)return;off?.();off=null;qid=id;resp={};if(id)off=be.on('respuestas/'+id,v=>{resp=v||{};ver()})};
