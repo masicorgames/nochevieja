@@ -2583,7 +2583,7 @@ function tele(host,be,opc={}){
   const modo=opc.modo||'todo',MANDO=modo==='mando',TV=modo==='tele';
   host.className=MANDO?'app mando':TV?'app tele solotele':'app tele';host.innerHTML=(TV?'<div class="pc"><button class="bt" data-a="pantalla">Pantalla completa y sonido</button><button class="bt sec" data-a="musica">Música</button><div class="musp" hidden><p>Las canciones se guardan solo en este navegador.</p><label>Canción del concurso <span data-m="show"></span><input type="file" accept="audio/*" data-mus="show"></label><label>Canción de tensión <span data-m="tension"></span><input type="file" accept="audio/*" data-mus="tension"></label></div></div>':'')+(MANDO?'<label class="volm">Música en la tele <input type="range" min="0" max="100" value="50" data-vol></label>':'')+'<div class="aviso" hidden>Sin conexión. Reintentando…</div><div class="cuerpo" style="flex:1;display:flex;flex-direction:column;min-height:0"></div><div class="barra"></div>';
   const cuerpo=$(host,'.cuerpo'),barra=$(host,'.barra');
-  const S={car:0};let off=null,qid=null,resp={},borr=null,arma=null,sono=null,aviso='',fasePrev;
+  const S={car:0};let off=null,qid=null,resp={},borr=null,arma=null,aviso='',fasePrev;
   const rondas=()=>lista(S.preg?.rondas),buenas=r=>lista(rondas()[r]?.preguntas).filter(valida);
   const url=opc.url||location.origin+location.pathname;
   const jugadas=r=>Object.values(S.marc?.['r'+r]||{}).length>0||S.est?.hechas?.['r'+r];
@@ -2637,8 +2637,8 @@ function tele(host,be,opc={}){
   async function preparaMusica(k,b){ac??=new AudioContext();mus.buf[k]=await ac.decodeAudioData(await b.arrayBuffer());marca(k,'✓ lista');if(mus.clave){para();mus.clave=''}}
   function para(){const n=mus.nodo;if(!n)return;if(n.show)mus.pos=(n.off+ac.currentTime-n.t0);n.g.gain.cancelScheduledValues(ac.currentTime);n.g.gain.setTargetAtTime(0,ac.currentTime,.12);n.s.stop(ac.currentTime+.8);mus.nodo=null}
   function suenaMusica(){if(!TV||!ac||ac.state!=='running')return;
-    const e=S.est,resta=e?.fase==='pregunta'?(e.fin-be.ahora())/1000:-99,tens=mus.buf.tension&&resta>-(mus.buf.tension.duration-SEGUNDOS),k=e?.fase==='pregunta'&&resta>0||tens?'t'+e.id+e.fin:'show';
-    if(k===mus.clave)return;para();mus.clave=k;const show=k==='show',b=show?mus.buf.show:mus.buf.tension;if(!b)return;
+    const e=S.est,resta=e?.fase==='pregunta'?(e.fin-be.ahora())/1000:-99,tens=mus.buf.tension&&resta>-(mus.buf.tension.duration-SEGUNDOS),k=e?.fase==='pregunta'&&resta>0||tens?'t'+e.id+e.fin:['enunciado','pregunta','solucion'].includes(e?.fase)?'nada':'show';
+    if(k===mus.clave)return;para();mus.clave=k;if(k==='nada')return;const show=k==='show',b=show?mus.buf.show:mus.buf.tension;if(!b)return;
     const s=ac.createBufferSource(),g=ac.createGain(),v=(show?.55:.75)*mus.vol*2;let off;s.buffer=b;
     if(show){const a=Math.min(.63,b.duration/4),z=Math.max(b.duration-1.6,b.duration*.75);s.loop=true;s.loopStart=a;s.loopEnd=z;off=a+Math.max(0,mus.pos-a)%(z-a)}else{off=SEGUNDOS-resta;if(off<.6)off=0;off=Math.max(0,off)}
     g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(v,ac.currentTime+(show?.9:.03));s.connect(g).connect(ac.destination);s.start(0,off);mus.nodo={s,g,show,off,t0:ac.currentTime}}
@@ -2654,7 +2654,7 @@ function tele(host,be,opc={}){
   const verEd=()=>{barra.hidden=true;const y=scrollY;cuerpo._h=null;pinta(cuerpo,editor());scrollTo(0,y)};
   const oye=()=>{const e=S.est,id=e?.id&&(e.fase==='pregunta'||e.fase==='solucion')?e.id:null;if(id===qid)return;off?.();off=null;qid=id;resp={};if(id)off=be.on('respuestas/'+id,v=>{resp=v||{};ver()})};
   for(const[k,p]of[['est','estado'],['jug','jugadores'],['marc','marcador'],['preg','privado/preguntas']]){let pri=1;be.on(p,v=>{S[k]=v;if(pri){S.car++;pri=0}if(k==='est')oye();ver()})}
-  setInterval(()=>{const e=S.est;suenaMusica();if(e?.fase!=='pregunta'||borr)return;const s=tic(host,e,be.ahora);if(s===0&&!MANDO&&!mus.buf.tension&&sono!==e.id){sono=e.id;campana(1)}},200);
+  setInterval(()=>{const e=S.est;suenaMusica();if(e?.fase!=='pregunta'||borr)return;tic(host,e,be.ahora)},200);
   const base=(r,x)=>({ronda:r,nombre:rondas()[r].nombre,premio:rondas()[r].premio||'',total:buenas(r).length,hechas:S.est?.hechas||null,...x});
   const jugando=()=>{if(!Object.keys(S.marc||{}).length)return false;aviso='Ya hay puntos de una partida. Sal, pulsa Empezar de cero y vuelve a editar.';verEd();return true};
   const mueve=(i,d)=>{if(jugando())return;const r=borr.rondas,j=i+d;if(!r[j])return;[r[i],r[j]]=[r[j],r[i]];borr.ab=j;arma=null;verEd()};
@@ -2666,7 +2666,7 @@ function tele(host,be,opc={}){
       await be.set('respuestas/'+id,null);
       return be.set('estado',base(e.ronda,{fase:'enunciado',id,n,texto:p.t,nops:lista(p.o).filter(x=>String(x??'').trim()).length}))},
     abre(){const e=S.est,p=buenas(e.ronda)[e.n];return be.set('estado',base(e.ronda,{fase:'pregunta',id:e.id,n:e.n,texto:e.texto,opciones:lista(p.o).map(t=>String(t??'').trim()).filter(Boolean),dur:SEGUNDOS,fin:be.ahora()+SEGUNDOS*1000}))},
-    mas(){sono=null;return be.varios({'estado/fin':be.ahora()+SEGUNDOS*1000,'estado/dur':SEGUNDOS})},
+    mas(){return be.varios({'estado/fin':be.ahora()+SEGUNDOS*1000,'estado/dur':SEGUNDOS})},
     musica(){const m=$(host,'.musp');m.hidden=!m.hidden},
     async sol(){const e=S.est;try{resp=await Promise.race([be.una('respuestas/'+e.id),new Promise((_,no)=>setTimeout(no,2000))])||{}}catch{}
       const p=buenas(e.ronda)[e.n],o=lista(p.o).map((t,i)=>({t:String(t??'').trim(),ok:i===+p.c})).filter(x=>x.t),c=o.findIndex(x=>x.ok),votos={},u={};
