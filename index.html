@@ -2490,7 +2490,9 @@ function tic(host,est,ahora){
   return s;
 }
 let ac;const campana=(n=1)=>{try{ac??=new AudioContext();for(let k=0;k<n;k++)[523,1046,1390,2093].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.7;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13/(i+1),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.8-i*.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+2)})}catch{}};
-const despierta=()=>navigator.wakeLock?.request('screen').catch(()=>{});
+let vela=null,pide=false;
+const despierta=async()=>{if(pide||vela&&!vela.released||!navigator.wakeLock)return;pide=true;try{vela=await navigator.wakeLock.request('screen')}catch{}pide=false};
+document.addEventListener('click',despierta);despierta();
 document.addEventListener('visibilitychange',()=>document.visibilityState==='visible'&&despierta());
 
 /* ---------- móvil del invitado ---------- */
