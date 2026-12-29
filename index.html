@@ -16,12 +16,13 @@ h1,h2,.num{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.08;
 .app{min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;overflow:clip;isolation:isolate}
 .app::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(9,7,4,.84),rgba(9,7,4,.93)),var(--fondo) center/cover}
 .salaimg{padding:0!important;place-items:center;background:#000;overflow:hidden;position:relative;min-height:0}
-.lienzo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;aspect-ratio:1672/1100;background:linear-gradient(transparent 72%,#000 85.5%),var(--fondo) top/100% auto no-repeat,#000}
-.qrbox{position:absolute;left:41.2%;top:46.71%;width:17.75%;aspect-ratio:1;background:#fff}
+.lienzo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;aspect-ratio:1672/1165;background:linear-gradient(transparent 68%,#000 80.7%),var(--fondo) top/100% auto no-repeat,#000}
+.qrbox{position:absolute;left:41.2%;top:44.1%;width:17.75%;aspect-ratio:1;background:#fff}
 .qrbox svg{display:block;width:100%;height:100%}
-.apunta{position:absolute;left:3%;right:3%;top:77.5%;bottom:1%;container-type:inline-size}
+.apunta{position:absolute;left:3%;right:3%;top:73%;bottom:1%;container-type:inline-size}
 .apunta .gente{justify-content:center;align-items:center;gap:1cqw 1.1cqw}
 .apunta .cuenta{flex-basis:100%;text-align:center;font-size:2.3cqw;font-weight:600;color:#fff3cf;text-shadow:0 0 .4em #000,0 0 .8em #000}
+.apunta .cara{width:2em;height:2em;margin-left:-.25em}
 .apunta .p{font-size:2.7cqw;border-width:2px;padding:.12em .65em .12em .45em;background:rgba(14,10,4,.88);border-color:#c9a24a}
 .apunta .p button{display:none}
 .apunta .p:hover button,.apunta .p:focus-within button{display:inline}
@@ -99,6 +100,16 @@ h1,h2,.num{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.08;
 .emos button[aria-pressed=true]{border-color:var(--cava);background:#3a2c12}
 .grande{font:400 60px/1 Limelight,Georgia,serif;color:var(--cava)}
 .err{color:#ffb9ab}
+.cara{width:1.7em;height:1.7em;border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid var(--cava2)}
+.cara.xl{width:clamp(110px,28vh,300px);height:clamp(110px,28vh,300px);border-width:5px}
+.fotos{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:14px}
+.vota{display:inline-block;margin-right:.6em;white-space:nowrap}
+.tabla li{align-items:center}
+.selfi{display:grid;justify-items:center;gap:12px}
+.marco{width:200px;height:200px;border-radius:50%;overflow:hidden;border:4px solid var(--cava2);background:#0d0a05;display:grid;place-items:center;font-size:72px}
+.marco video,.marco img{width:100%;height:100%;object-fit:cover}
+.marco video{transform:scaleX(-1)}
+.enlace{background:none;border:0;color:var(--suave);text-decoration:underline;min-height:44px;font-size:16px}
 /* editor */
 .edit{max-width:900px;width:100%;margin:0 auto;padding:24px 18px 60px;display:grid;gap:22px}
 .edit h1{font-size:40px;color:var(--cava)}
@@ -2462,9 +2473,10 @@ function clasifica(jug,marc,ronda){
   f.forEach((x,i)=>x.puesto=i&&f[i-1].pts===x.pts?f[i-1].puesto:i+1);
   return f;
 }
+const cara=(j,c='')=>typeof j.foto==='string'&&j.foto.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(j.foto)?`<img class="cara ${c}" src="${j.foto}" alt="">`:esc(j.emoji);
 const txt=p=>`${Math.floor(p/PUNTOS)} ${Math.floor(p/PUNTOS)===1?'acierto':'aciertos'}${p%PUNTOS?' +desempate':''}`;
 const lista3=n=>n.length<2?n.join(''):n.slice(0,-1).join(', ')+' y '+n[n.length-1];
-const tabla=(f,yo)=>`<ol class="tabla">${f.map((x,i)=>`<li style="--i:${i}" class="${x.u===yo?'yo':''}"><b>${x.puesto}.º</b><span>${esc(x.emoji)} ${esc(x.nombre)}</span><span>${txt(x.pts)}</span></li>`).join('')}</ol>`;
+const tabla=(f,yo)=>`<ol class="tabla">${f.map((x,i)=>`<li style="--i:${i}" class="${x.u===yo?'yo':''}"><b>${x.puesto}.º</b><span>${cara(x)} ${esc(x.nombre)}</span><span>${txt(x.pts)}</span></li>`).join('')}</ol>`;
 function reloj(fijo){
   let m='';for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;m+=`<line class="m on" data-i="${i}" x1="${100+78*Math.sin(a)}" y1="${100-78*Math.cos(a)}" x2="${100+66*Math.sin(a)}" y2="${100-66*Math.cos(a)}"/>`}
   return `<svg class="reloj" viewBox="0 0 200 200" ${fijo?'':'data-reloj'} role="img" aria-label="Reloj"><circle class="esf" cx="100" cy="100" r="92"/>${m}${fijo?'<line class="ag" x1="100" y1="100" x2="72" y2="58"/><line class="ag" x1="100" y1="100" x2="93" y2="40" style="stroke:var(--cava)"/><circle cx="100" cy="100" r="5" fill="#e39a63"/>':'<line class="ag" x1="100" y1="56" x2="100" y2="40"/><text x="100" y="121" font-size="58">0</text>'}</svg>`;
@@ -2485,11 +2497,22 @@ document.addEventListener('visibilitychange',()=>document.visibilityState==='vis
 function movil(host,be){
   host.className='app movil';host.innerHTML='<div class="aviso" hidden>Sin conexión. Reintentando…</div><main></main>';
   const main=$(host,'main');const S={cargado:0};let el=null,off=null,qid=null,emoji=EMOJIS[Math.floor(Math.random()*12)],error='',cerrada=false;
+  let foto=null,cam=null,sinFoto=false;
+  const apaga=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};addEventListener('pagehide',apaga);
+  const fichas=m=>{apaga();sinFoto=true;$(main,'.selfi').hidden=true;$(main,'.fichas').hidden=false;$(main,'.err').textContent=m||''};
+  async function selfi(b){const v=$(main,'.marco video'),i=$(main,'.marco img'),h=$(main,'.marco span'),er=$(main,'.err');er.textContent='';
+    if(cam){if(!v.videoWidth)return;const n=Math.min(v.videoWidth,v.videoHeight),c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');x.translate(240,0);x.scale(-1,1);x.drawImage(v,(v.videoWidth-n)/2,(v.videoHeight-n)/2,n,n,0,0,240,240);
+      foto=c.toDataURL('image/jpeg',.72);apaga();v.srcObject=null;v.hidden=true;i.src=foto;i.hidden=false;b.textContent='Repetir';return}
+    b.disabled=true;
+    try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:640}},audio:false});if(!v.isConnected){s.getTracks().forEach(t=>t.stop());return}
+      cam=s;foto=null;v.srcObject=s;i.hidden=h.hidden=true;v.hidden=false;await v.play().catch(()=>{});b.textContent='¡Foto!'}
+    catch(x){console.warn(x);fichas(x.name==='NotAllowedError'?'No has dado permiso a la cámara. Elige una ficha, o recarga la página y acepta el permiso.':'Aquí no se puede abrir la cámara. Prueba en Chrome o Safari, o elige una ficha.')}
+    b.disabled=false}
   const html=()=>{
     const yo=S.jug?.[be.uid],e=S.est||{fase:'sala'};
     if(S.cargado<3)return'<div class="med"><p>Cargando…</p></div>';
-    if(!yo)return`<div class="mini">${reloj(1)}</div><h1>${TITULO}</h1><form style="display:grid;gap:22px"><div><label for="nom">¿Cómo te llamas?</label><input class="campo" id="nom" maxlength="16" autocomplete="given-name" required></div><div><label>Elige tu ficha</label><div class="emos">${EMOJIS.map(x=>`<button type="button" data-a="emo" data-v="${x}" aria-pressed="${x===emoji}">${x}</button>`).join('')}</div></div><p class="err" role="alert"></p><button class="bt" style="font-size:22px">Entrar</button></form>`;
-    const arr=`<div class="arr"><span>${esc(yo.emoji)} ${esc(yo.nombre)}</span><span>${txt(suma2())}</span></div>`;
+    if(!yo)return`<div class="mini">${reloj(1)}</div><h1>${TITULO}</h1><form style="display:grid;gap:22px"><div><label for="nom">¿Cómo te llamas?</label><input class="campo" id="nom" maxlength="16" autocomplete="given-name" required></div><div class="selfi"><div class="marco"><video playsinline muted autoplay hidden></video><img alt="Tu selfie" hidden><span>🤳</span></div><button type="button" class="bt sec" data-a="selfi">Hacerme el selfie</button><button type="button" class="enlace" data-a="sinfoto">No puedo hacerme la foto</button></div><div class="fichas" hidden><label>Elige tu ficha</label><div class="emos">${EMOJIS.map(x=>`<button type="button" data-a="emo" data-v="${x}" aria-pressed="${x===emoji}">${x}</button>`).join('')}</div></div><p class="err" role="alert"></p><button class="bt" style="font-size:22px">Entrar</button></form>`;
+    const arr=`<div class="arr"><span>${cara(yo)} ${esc(yo.nombre)}</span><span>${txt(suma2())}</span></div>`;
     if(e.fase==='intro')return arr+`<div class="med"><p>Ronda ${e.ronda+1}</p><h1>${esc(e.nombre)}</h1><p>Prepárate, empieza enseguida.</p></div>`;
     if(e.fase==='pregunta')return arr+`<div class="enun" style="grid-template-columns:1fr 92px"><p class="q">${esc(e.texto)}</p>${reloj()}</div><div class="ops">${lista(e.opciones).map((o,i)=>`<button class="op op${i} ${el===i?'sel':el!=null?'otra':''}" data-a="op" data-v="${i}" aria-pressed="${el===i}" ${cerrada?'disabled':''}><i>${L[i]}</i><span>${esc(o)}</span></button>`).join('')}</div><p class="nota" role="status">${error?`<span class="err">${error}</span>`:cerrada?'¡Tiempo! Mira la tele.':el!=null?'Respuesta enviada. Puedes cambiarla hasta que acabe el tiempo.':'Toca una respuesta.'}</p>`;
     if(e.fase==='solucion'){const v=e.votos?.[be.uid],ok=v===e.correcta;return arr+`<div class="med"><p class="grande">${ok?'¡Acierto!':v==null?'Sin respuesta':/picado/i.test(e.nombre)?'¡Has picado!':'¡Casi!'}</p>${ok?'':`<p>La buena era: <b>${esc(lista(e.opciones)[e.correcta])}</b></p>`}<p>${esc(e.explica)}</p></div>`}
@@ -2498,13 +2521,14 @@ function movil(host,be){
   };
   const suma2=()=>clasifica(S.jug,S.marc).find(x=>x.u===be.uid)?.pts||0;
   const ver=()=>{const e=S.est;if(e?.fase==='pregunta'&&e.id!==qid){qid=e.id;el=null;error='';off?.();off=be.on(`respuestas/${qid}/${be.uid}`,v=>{el=v?v.op:null;ver()});}
-    cerrada=e?.fase==='pregunta'&&be.ahora()>=e.fin;pinta(main,html());tic(host,S.est,be.ahora)};
+    cerrada=e?.fase==='pregunta'&&be.ahora()>=e.fin;if(S.cargado>2&&!S.jug?.[be.uid]&&$(main,'form'))return;if(S.jug?.[be.uid]){apaga();foto=null}pinta(main,html());tic(host,S.est,be.ahora)};
   for(const[k,p]of[['est','estado'],['jug','jugadores'],['marc','marcador']]){let pri=1;be.on(p,v=>{S[k]=v;if(pri){S.cargado++;pri=0}ver()})}
   setInterval(()=>{const e=S.est;if(e?.fase!=='pregunta')return;if((be.ahora()>=e.fin)!==cerrada)ver();else tic(host,e,be.ahora)},200);
-  main.addEventListener('submit',async ev=>{ev.preventDefault();despierta();const n=$(main,'#nom').value.trim(),er=$(main,'.err');if(!n)return;
+  main.addEventListener('submit',async ev=>{ev.preventDefault();despierta();const n=$(main,'#nom').value.trim(),er=$(main,'.err');if(!n)return;if(!foto&&!sinFoto){er.textContent=cam?'Pulsa ¡Foto! para hacerte el selfie.':'¡Falta el selfie!';return}
     if(Object.values(S.jug||{}).some(j=>j.nombre.toLowerCase()===n.toLowerCase())){er.textContent='Ese nombre ya está cogido. Añade un apellido o un mote.';return}
-    try{await be.set('jugadores/'+be.uid,{nombre:n,emoji})}catch{er.textContent='No se ha podido entrar. Comprueba la conexión y prueba otra vez.'}});
+    try{await be.set('jugadores/'+be.uid,{nombre:n,emoji,...(foto?{foto}:{})})}catch{er.textContent='No se ha podido entrar. Comprueba la conexión y prueba otra vez.'}});
   main.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;
+    if(b.dataset.a==='selfi')return selfi(b);if(b.dataset.a==='sinfoto')return fichas();
     if(b.dataset.a==='emo'){emoji=b.dataset.v;main.querySelectorAll('.emos button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
     if(b.dataset.a==='op'){const v=+b.dataset.v;error='';try{await be.set(`respuestas/${qid}/${be.uid}`,{op:v})}catch{error='No ha llegado la respuesta. Tócala otra vez.';ver()}}});
   return $(host,'.aviso');
@@ -2519,15 +2543,15 @@ function tele(host,be,opc={}){
   const rondas=()=>lista(S.preg?.rondas),buenas=r=>lista(rondas()[r]?.preguntas).filter(valida);
   const url=opc.url||location.origin+location.pathname;
   const jugadas=r=>Object.values(S.marc?.['r'+r]||{}).length>0||S.est?.hechas?.['r'+r];
-  const ficha=(u,c='')=>{const j=S.jug?.[u];return j?`<span class="p ${c}">${esc(j.emoji)} ${esc(j.nombre)}</span>`:''};
+  const ficha=(u,c='')=>{const j=S.jug?.[u];return j?`<span class="p ${c}">${cara(j)} ${esc(j.nombre)}</span>`:''};
   function escena(){const e=S.est||{fase:'sala'};
     if(e.fase==='intro')return`<section class="esc centro"><p class="sub">Ronda ${e.ronda+1}</p><h1>${esc(e.nombre)}</h1><p class="sub">${e.total} preguntas${e.premio?`. En juego: ${esc(e.premio)}`:''}</p></section>`;
     if(e.fase==='pregunta'||e.fase==='solucion'){const sol=e.fase==='solucion';
-      return`<section class="esc preg"><div class="cab"><span>${esc(e.nombre)}</span><span>Pregunta ${e.n+1} de ${e.total}</span></div><div class="enun"><h2>${esc(e.texto)}</h2>${sol?`<div>${reloj(1)}</div>`:reloj()}</div><div class="ops">${lista(e.opciones).map((o,i)=>`<div class="op op${i} ${sol?(i===e.correcta?'bien':'falla'):''}"><i>${L[i]}</i><span>${esc(o)}${sol?`<small>${Object.keys(e.votos||{}).filter(u=>e.votos[u]===i&&S.jug?.[u]).map(u=>esc(S.jug[u].emoji+' '+S.jug[u].nombre)).join(', ')||'Nadie'}</small>`:''}</span></div>`).join('')}</div>${sol?`<p class="expl">${esc(e.explica)}</p>`:'<div class="han" data-han></div>'}</section>`}
+      return`<section class="esc preg"><div class="cab"><span>${esc(e.nombre)}</span><span>Pregunta ${e.n+1} de ${e.total}</span></div><div class="enun"><h2>${esc(e.texto)}</h2>${sol?`<div>${reloj(1)}</div>`:reloj()}</div><div class="ops">${lista(e.opciones).map((o,i)=>`<div class="op op${i} ${sol?(i===e.correcta?'bien':'falla'):''}"><i>${L[i]}</i><span>${esc(o)}${sol?`<small>${Object.keys(e.votos||{}).filter(u=>e.votos[u]===i&&S.jug?.[u]).map(u=>`<span class="vota">${cara(S.jug[u])} ${esc(S.jug[u].nombre)}</span>`).join(' ')||'Nadie'}</small>`:''}</span></div>`).join('')}</div>${sol?`<p class="expl">${esc(e.explica)}</p>`:'<div class="han" data-han></div>'}</section>`}
     if(e.fase==='podio'||e.fase==='final'){const fin=e.fase==='final',f=clasifica(S.jug,S.marc,fin?null:e.ronda),g=f.filter(x=>x.puesto===1&&x.pts);
-      return`<section class="esc pod"><div class="gana"><h2>${fin?'El último ganador del año es…':'Gana la ronda '+esc(e.nombre)}</h2>${g.length>1?`<p class="nom">¡Empate!</p><p class="prem">${esc(lista3(g.map(x=>x.nombre)))}</p>`:`<p class="nom">${g[0]?esc(g[0].nombre):'Nadie'}</p>${e.premio&&g[0]?`<p class="prem">Se lleva: ${esc(e.premio)}</p>`:''}`}${desem?`<p class="prem" style="margin-top:1.2em"><b>${esc(desem.t)}</b><br>${desem.ver?'Respuesta: '+esc(desem.r):'Quien más se acerque, gana.'}</p>`:''}</div>${tabla(f)}</section>`}
+      return`<section class="esc pod"><div class="gana"><h2>${fin?'El último ganador del año es…':'Gana la ronda '+esc(e.nombre)}</h2>${g.some(x=>x.foto)?`<div class="fotos">${g.slice(0,4).map(x=>x.foto?cara(x,'xl'):'').join('')}</div>`:''}${g.length>1?`<p class="nom">¡Empate!</p><p class="prem">${esc(lista3(g.map(x=>x.nombre)))}</p>`:`<p class="nom">${g[0]?esc(g[0].nombre):'Nadie'}</p>${e.premio&&g[0]?`<p class="prem">Se lleva: ${esc(e.premio)}</p>`:''}`}${desem?`<p class="prem" style="margin-top:1.2em"><b>${esc(desem.t)}</b><br>${desem.ver?'Respuesta: '+esc(desem.r):'Quien más se acerque, gana.'}</p>`:''}</div>${tabla(f)}</section>`}
     const n=Object.keys(S.jug||{});
-    return`<section class="esc salaimg"><div class="lienzo" role="img" aria-label="${TITULO}"><div class="qrbox">${qr(url)}</div><div class="apunta"><div class="gente"><span class="cuenta">${n.length?`Apuntados (${n.length}):`:'Escanea el código y apúntate'}</span>${n.map(u=>`<span class="p">${esc(S.jug[u].emoji)} ${esc(S.jug[u].nombre)}<button data-a="echar" data-v="${esc(u)}" aria-label="Quitar a ${esc(S.jug[u].nombre)}" title="Quitar">${arma==='echar'+u?'¿Quitar?':'×'}</button></span>`).join('')}</div></div></div></section>`;
+    return`<section class="esc salaimg"><div class="lienzo" role="img" aria-label="${TITULO}"><div class="qrbox">${qr(url)}</div><div class="apunta"><div class="gente"><span class="cuenta">${n.length?`Apuntados (${n.length}):`:'Escanea el código y apúntate'}</span>${n.map(u=>`<span class="p">${cara(S.jug[u])} ${esc(S.jug[u].nombre)}<button data-a="echar" data-v="${esc(u)}" aria-label="Quitar a ${esc(S.jug[u].nombre)}" title="Quitar">${arma==='echar'+u?'¿Quitar?':'×'}</button></span>`).join('')}</div></div></div></section>`;
   }
   const B=(a,t,c='',v='',d=false)=>`<button class="bt ${c}" data-a="${a}" data-v="${v}" ${d?'disabled':''}>${t}</button>`;
   function botones(){const e=S.est||{fase:'sala'};
@@ -2546,7 +2570,7 @@ function tele(host,be,opc={}){
     barra.hidden=false;pinta(cuerpo,escena());pinta(barra,botones());
     const h=$(cuerpo,'[data-han]');if(h){const t=Object.keys(S.jug||{}),n=t.filter(u=>resp[u]).length;pinta(h,`<span>${n} de ${t.length} han respondido</span>`+t.map(u=>ficha(u,resp[u]?'':'no')).join(''))}
     tic(host,S.est,be.ahora);encaja()};
-  const encaja=()=>{const s=$(cuerpo,'.salaimg'),l=s&&$(s,'.lienzo');if(l)l.style.width=Math.min(s.clientWidth,s.clientHeight*1672/1100)+'px'};
+  const encaja=()=>{const s=$(cuerpo,'.salaimg'),l=s&&$(s,'.lienzo');if(l)l.style.width=Math.min(s.clientWidth,s.clientHeight*1672/1165)+'px'};
   new ResizeObserver(encaja).observe(cuerpo);
   const verEd=()=>{barra.hidden=true;const y=scrollY;cuerpo._h=null;pinta(cuerpo,editor());scrollTo(0,y)};
   const oye=()=>{const e=S.est,id=e?.id&&(e.fase==='pregunta'||e.fase==='solucion')?e.id:null;if(id===qid)return;off?.();off=null;qid=id;resp={};if(id)off=be.on('respuestas/'+id,v=>{resp=v||{};ver()})};
