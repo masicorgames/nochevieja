@@ -13,7 +13,7 @@ button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--cava);outline-offset:3px}
 h1,h2,.num{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}
 [hidden]{display:none!important}
-.app{min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate}
+.app{min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;overflow:clip;isolation:isolate}
 .app::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(9,7,4,.84),rgba(9,7,4,.93)),var(--fondo) center/cover}
 .salaimg{padding:0!important;place-items:center;background:#000;overflow:hidden;position:relative;min-height:0}
 .lienzo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;aspect-ratio:1672/1100;background:linear-gradient(transparent 72%,#000 85.5%),var(--fondo) top/100% auto no-repeat,#000}
@@ -40,7 +40,7 @@ h1,h2,.num{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.08;
 .reloj.prisa .m.on,.reloj.prisa .ag{stroke:#ff8f73}
 /* tele */
 .tele .esc{flex:1;display:grid;padding:clamp(18px,min(3vw,4.5vh),56px);gap:clamp(14px,min(2.4vw,3vh),44px);min-height:0}
-.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:12px 18px;background:#0d0a05;border-top:1px solid var(--linea)}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:12px 18px;background:#0d0a05;border-top:1px solid var(--linea);position:sticky;bottom:0;z-index:3}
 .sala{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}
 .sala h1{font-size:clamp(44px,6.6vw,124px);color:var(--cava)}
 .entrar{display:flex;gap:clamp(16px,2vw,36px);align-items:center;margin-top:clamp(20px,3vw,48px)}
@@ -2537,10 +2537,10 @@ function tele(host,be,opc={}){
     if(e.fase==='podio'||e.fase==='final'){const g=clasifica(S.jug,S.marc,e.fase==='final'?null:e.ronda).filter(x=>x.puesto===1&&x.pts);
       return(g.length>1?(!desem?B('desem','Pregunta de desempate'):!desem.ver?B('desver','Ver respuesta'):g.map(x=>B('gana','Gana '+esc(x.nombre),'',esc(x.u))).join('')):'')+B('sala',e.fase==='final'?'Volver a la sala':'Continuar',g.length>1?'sec':'')}
     const r=rondas();
-    return(r.length?r.map((x,i)=>B('ronda',`${jugadas(i)?'✓ ':''}${i+1}. ${esc(x.nombre)}`,jugadas(i)?'sec':'',i,!buenas(i).length)).join(''):'<span>Primero carga las preguntas.</span>')+B('final','Campeón final','sec')+B('editar','Preguntas','sec')+B('pantalla','Pantalla completa','sec')+B('cero',arma==='cero'?'¿Borrar jugadores y puntos?':'Empezar de cero','mal')+(aviso?`<span class="err">${aviso}</span>`:'');
+    return(r.length?r.map((x,i)=>B('ronda',`${jugadas(i)?'✓ ':''}${i+1}. ${esc(x.nombre)}`,jugadas(i)?'sec':'',i,!buenas(i).length)).join(''):'<span>Primero carga las preguntas.</span>')+B('final','Campeón final','sec')+B('editar','Editar juego','sec')+B('pantalla','Pantalla completa','sec')+B('cero',arma==='cero'?'¿Borrar jugadores y puntos?':'Empezar de cero','mal')+(aviso?`<span class="err">${aviso}</span>`:'');
   }
   function editor(){const r=lista(borr.rondas);
-    return`<div class="edit"><h1>Preguntas</h1><p class="nota">Marca el círculo de la respuesta correcta. Las preguntas con [corchetes] están por completar y no salen en el juego.</p><div class="fila"><label class="bt sec" style="display:inline-flex;align-items:center;cursor:pointer">Cargar preguntas.json<input type="file" accept=".json,application/json" data-file hidden></label>${B('copia','Descargar una copia','sec')}</div>${r.map((x,i)=>`<details ${r.length&&borr.ab===i?'open':''}><summary data-ab="${i}">${i+1}. ${esc(x.nombre)} <span class="nota">(${lista(x.preguntas).filter(valida).length} de ${lista(x.preguntas).length} listas)</span></summary><div class="pr"><label>Nombre de la ronda<input class="campo" data-c="${i}.nombre" value="${esc(x.nombre)}"></label><label>Premio<input class="campo" data-c="${i}.premio" value="${esc(x.premio)}"></label></div>${lista(x.preguntas).map((p,j)=>`<div class="pr"><label>${j+1}. Pregunta ${valida(p)?'':'<span class="falta">(por completar)</span>'}<textarea class="campo" rows="2" data-c="${i}.${j}.t">${esc(p.t)}</textarea></label>${[0,1,2,3].map(k=>`<div class="or"><input type="radio" name="c${i}_${j}" data-c="${i}.${j}.c" value="${k}" ${p.c===k?'checked':''} aria-label="Correcta: ${L[k]}"><input class="campo" data-c="${i}.${j}.o.${k}" value="${esc(lista(p.o)[k])}" aria-label="Opción ${L[k]}"></div>`).join('')}<label>Explicación al resolver<input class="campo" data-c="${i}.${j}.e" value="${esc(p.e)}"></label><div class="fila"><label>Segundos <input class="campo" style="width:90px" type="number" min="10" max="120" data-c="${i}.${j}.s" value="${p.s||30}"></label>${B('quita','Quitar','mal',i+'.'+j)}</div></div>`).join('')}<div style="padding-top:14px">${B('anade','Añadir pregunta','sec',i)}</div></details>`).join('')}<label>Premio del campeón final<input class="campo" data-c="premioFinal" value="${esc(borr.premioFinal)}"></label><div class="fila pie">${B('guarda','Guardar')}${B('cierra','Salir sin guardar','sec')}<span role="status">${aviso}</span></div></div>`}
+    return`<div class="edit"><h1>Editar juego</h1><p class="nota">Toca una sección para cambiar su nombre, su premio y sus preguntas. Marca el círculo de la respuesta correcta. Nada cambia hasta que pulses Guardar. Las preguntas con [corchetes] están por completar y no salen en el juego.</p><div class="fila"><label class="bt sec" style="display:inline-flex;align-items:center;cursor:pointer">Cargar preguntas.json<input type="file" accept=".json,application/json" data-file hidden></label>${B('copia','Descargar una copia','sec')}</div>${r.map((x,i)=>`<details ${r.length&&borr.ab===i?'open':''}><summary data-ab="${i}">${i+1}. ${esc(x.nombre)} <span class="nota">(${lista(x.preguntas).filter(valida).length} de ${lista(x.preguntas).length} listas)</span></summary><div class="pr"><label>Nombre de la ronda<input class="campo" data-c="${i}.nombre" value="${esc(x.nombre)}"></label><label>Premio<input class="campo" data-c="${i}.premio" value="${esc(x.premio)}"></label><div class="fila">${B('sube','Subir','sec',i,i===0)}${B('baja','Bajar','sec',i,i===r.length-1)}${B('quitaR',arma==='sec'+i?'¿Seguro? Borrar sección':'Borrar sección','mal',i)}</div></div>${lista(x.preguntas).map((p,j)=>`<div class="pr"><label>${j+1}. Pregunta ${valida(p)?'':'<span class="falta">(por completar)</span>'}<textarea class="campo" rows="2" data-c="${i}.${j}.t">${esc(p.t)}</textarea></label>${[0,1,2,3].map(k=>`<div class="or"><input type="radio" name="c${i}_${j}" data-c="${i}.${j}.c" value="${k}" ${p.c===k?'checked':''} aria-label="Correcta: ${L[k]}"><input class="campo" data-c="${i}.${j}.o.${k}" value="${esc(lista(p.o)[k])}" aria-label="Opción ${L[k]}"></div>`).join('')}<label>Explicación al resolver<input class="campo" data-c="${i}.${j}.e" value="${esc(p.e)}"></label><div class="fila"><label>Segundos <input class="campo" style="width:90px" type="number" min="10" max="120" data-c="${i}.${j}.s" value="${p.s||30}"></label>${B('quita','Borrar pregunta','mal',i+'.'+j)}</div></div>`).join('')}<div style="padding-top:14px">${B('anade','Añadir pregunta','sec',i)}</div></details>`).join('')}<div>${B('anadeR','Añadir sección','sec')}</div><label>Premio del campeón final<input class="campo" data-c="premioFinal" value="${esc(borr.premioFinal)}"></label><div class="fila pie">${B('guarda','Guardar')}${B('cierra','Salir sin guardar','sec')}<span role="status">${aviso}</span></div></div>`}
   const ver=()=>{if(S.car<4)return pinta(cuerpo,'<section class="esc centro"><p>Cargando…</p></section>');
     if(borr)return;
     barra.hidden=false;pinta(cuerpo,escena());pinta(barra,botones());
@@ -2553,6 +2553,8 @@ function tele(host,be,opc={}){
   for(const[k,p]of[['est','estado'],['jug','jugadores'],['marc','marcador'],['preg','privado/preguntas']]){let pri=1;be.on(p,v=>{S[k]=v;if(pri){S.car++;pri=0}if(k==='est')oye();ver()})}
   setInterval(()=>{const e=S.est;if(e?.fase!=='pregunta'||borr)return;const s=tic(host,e,be.ahora);if(s===0&&sono!==e.id){sono=e.id;campana(1)}},200);
   const base=(r,x)=>({ronda:r,nombre:rondas()[r].nombre,premio:rondas()[r].premio||'',total:buenas(r).length,hechas:S.est?.hechas||null,...x});
+  const jugando=()=>{if(!Object.keys(S.marc||{}).length)return false;aviso='Ya hay puntos de una partida. Sal, pulsa Empezar de cero y vuelve a editar.';verEd();return true};
+  const mueve=(i,d)=>{if(jugando())return;const r=borr.rondas,j=i+d;if(!r[j])return;[r[i],r[j]]=[r[j],r[i]];borr.ab=j;arma=null;verEd()};
   const A={
     sala(){desem=null;return be.set('estado',{fase:'sala',hechas:S.est?.hechas||null})},
     ronda(v){aviso='';if(!Object.keys(S.jug||{}).length){aviso='Todavía no ha entrado nadie.';return ver()}campana(1);
@@ -2574,13 +2576,17 @@ function tele(host,be,opc={}){
     echar(u){if(arma!=='echar'+u){arma='echar'+u;return ver()}arma=null;return be.set('jugadores/'+u,null)},
     cero(){if(arma!=='cero'){arma='cero';setTimeout(()=>{if(arma==='cero'){arma=null;ver()}},4000);return ver()}arma=null;return be.varios({estado:null,marcador:null,respuestas:null,jugadores:null})},
     pantalla(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})},
-    editar(){aviso='';borr=structuredClone(S.preg||{rondas:[]});borr.rondas=rondas().map(r=>({...r,preguntas:lista(r.preguntas).map(p=>({...p,o:[0,1,2,3].map(k=>lista(p.o)[k]||'')}))}));verEd()},
-    cierra(){borr=null;aviso='';cuerpo._h=null;ver()},
-    async guarda(){const b=structuredClone(borr);delete b.ab;await be.set('privado/preguntas',b);borr=null;aviso='';cuerpo._h=null;ver()},
+    editar(){aviso='';arma=null;borr=structuredClone(S.preg||{rondas:[]});borr.rondas=rondas().map(r=>({...r,preguntas:lista(r.preguntas).map(p=>({...p,o:[0,1,2,3].map(k=>lista(p.o)[k]||'')}))}));verEd()},
+    cierra(){arma=null;borr=null;aviso='';cuerpo._h=null;ver()},
+    async guarda(){arma=null;const b=structuredClone(borr);delete b.ab;await be.set('privado/preguntas',b);borr=null;aviso='';cuerpo._h=null;ver()},
     anade(i){borr.ab=+i;borr.rondas[i].preguntas.push({t:'',o:['','','',''],c:0,e:'',s:30});verEd()},
+    quitaR(i){i=+i;if(jugando())return;if(arma!=='sec'+i){arma='sec'+i;borr.ab=i;return verEd()}arma=null;const n=borr.rondas.splice(i,1)[0].nombre;borr.ab=null;aviso=`Sección "${esc(n)}" borrada. Pulsa Guardar para confirmarlo.`;verEd()},
+    anadeR(){borr.rondas.push({nombre:'Sección nueva',premio:'',preguntas:[{t:'',o:['','','',''],c:0,e:'',s:30}]});borr.ab=borr.rondas.length-1;aviso='';verEd()},
+    sube(i){mueve(+i,-1)},baja(i){mueve(+i,1)},
     quita(v){const[i,j]=v.split('.');borr.ab=+i;borr.rondas[i].preguntas.splice(j,1);verEd()},
     copia(){const b=structuredClone(borr);delete b.ab;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));a.download='preguntas.json';a.click()}
   };
+  host.addEventListener('toggle',ev=>{const s=borr&&ev.target.querySelector?.('[data-ab]');if(!s)return;if(ev.target.open)borr.ab=+s.dataset.ab;else if(borr.ab===+s.dataset.ab)borr.ab=null},true);
   let ocup=false;
   host.addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b||ocup)return;ocup=true;despierta();try{await A[b.dataset.a](b.dataset.v)}catch(x){console.error(x);aviso='No se ha guardado. Revisa la conexión y prueba otra vez.';borr?verEd():ver()}ocup=false});
   host.addEventListener('input',ev=>{const c=ev.target.dataset.c;if(!c||!borr)return;const[i,j,k,n]=c.split('.'),v=ev.target.value,r=borr.rondas[i];if(!r){borr[i]=v;return}
